@@ -2,25 +2,27 @@ name: LogHub CI
 
 on:
   push:
-    branches: [develop, "feature/**"]
+    paths:
+      - 'LogHub/**'
+      - 'docs/**'
+      - '.github/workflows/loghub.yml'
   pull_request:
-    branches: [develop]
+    paths:
+      - 'LogHub/**'
+      - 'docs/**'
+      - '.github/workflows/loghub.yml'
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
+      - name: Restore
+        run: dotnet restore LogHub/LogHub.sln
       - name: Build
-        run: dotnet build LogHub/LogHub.csproj
-
+        run: dotnet build LogHub/LogHub.sln --configuration Release --no-restore
       - name: Test
-        run: dotnet test LogHub/LogHub.Tests/LogHub.Tests.csproj
+        run: dotnet test LogHub/LogHub.sln --configuration Release --no-build --verbosity normal
