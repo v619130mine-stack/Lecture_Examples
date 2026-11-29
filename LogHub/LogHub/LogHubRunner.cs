@@ -21,7 +21,9 @@ public static class LogHubRunner
                 new SeverityFilter(minimumSeverity),
                 new LogFormatter(),
                 sinks);
-            return processor.Process(File.ReadLines(inputPath));
+            var result = processor.Process(File.ReadLines(inputPath));
+            Console.WriteLine($"Записано: {result.Written}, пропущено: {result.Skipped}");
+            return result;
         }
         finally
         {
