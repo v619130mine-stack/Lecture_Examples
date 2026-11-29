@@ -61,6 +61,61 @@ public sealed class LogProcessorTests
         Assert.Contains("[HTTP 502]", sink.FormattedTexts.Single());
     }
 
+    [Fact]
+    public void Process_OriginalPipeDelimitedInput_PreservesPlainOutput()
+    {
+        var sink = new MemorySink();
+        var processor = CreateProcessor(new[] { sink }, "Info");
+
+        var result = processor.Process(new[]
+        {
+            "2024-01-02 03:04:05|Info|  application started  "
+        });
+
+        Assert.Equal(new ProcessResult(1, 0), result);
+        Assert.Equal(
+            "2024-01-02 03:04:05 [Info] application started",
+            sink.FormattedTexts.Single());
+        Assert.Equal("Info", sink.Records.Single().Severity);
+    }
+
+    [Fact]
+    public void Process_OriginalPipeDelimitedInput_PreservesMessageSeparators()
+    {
+        var sink = new MemorySink();
+        var result = CreateProcessor(new[] { sink }).Process(new[]
+        {
+            "2024-01-02 03:04:05|Warning|first|second|third"
+        });
+
+        Assert.Equal(new ProcessResult(1, 0), result);
+        Assert.Equal(
+            "2024-01-02 03:04:05 [Warning] first|second|third",
+            sink.FormattedTexts.Single());
+    }
+
+    [Fact]
+    public void Process_OriginalPipeDelimitedInput_MatchesLegacyWrittenAndSkippedCounters()
+    {
+        var sink = new MemorySink();
+        var processor = CreateProcessor(new[] { sink }, "Warning");
+
+        var result = processor.Process(new[]
+        {
+            "2024-01-02 03:04:05|Info|below threshold",
+            "2024-01-02 03:04:06|Error|accepted",
+            "not a valid record",
+            "not-a-date|Critical|invalid date"
+        });
+
+        // Equivalent to the original sample: malformed and filtered records
+        // increment skipped; only the accepted record increments written.
+        Assert.Equal(new ProcessResult(1, 3), result);
+        Assert.Equal(
+            "2024-01-02 03:04:06 [Error] accepted",
+            sink.FormattedTexts.Single());
+    }
+
     private static LogProcessor CreateProcessor(IEnumerable<ILogSink> sinks, string minimum = "info") =>
         new(new NginxErrorLogParser(), new SeverityFilter(minimum), new LogFormatter(), sinks);
 
