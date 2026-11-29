@@ -30,7 +30,11 @@ interface ILogSink {
 }
 LogProcessingModule --> LogRecord
 LogProcessingModule --> FakeDbConnection
-LogProcessingModule ..> ILogSink
 LogProcessingModule ..> FileSystem
 LogProcessingModule ..> Console
+note bottom of ILogSink
+  Declared in the source as an over-broad
+  interface; LogProcessingModule does not
+  actually depend on this interface.
+end note
 @enduml
