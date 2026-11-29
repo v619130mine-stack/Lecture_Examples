@@ -8,19 +8,13 @@ class LogProcessingModule {
   + Run(logPath)
   - SeverityToInt(severity)
 }
-interface ILogSink {
-  + Write(text)
-  + Flush()
-  + BeginTransaction()
-  + Commit()
-  + Rollback()
-  + Rotate()
-  + GetFileSize()
-  + SetConsoleColor(color)
-}
 class FakeDbConnection
-LogProcessingModule ..> ILogSink
 LogProcessingModule --> FakeDbConnection
 LogProcessingModule ..> FileSystem
 LogProcessingModule ..> Console
+note right of LogProcessingModule
+  One class combines configuration,
+  parsing, formatting, filtering,
+  routing, IO and resource management.
+end note
 @enduml
