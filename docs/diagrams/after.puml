@@ -1,0 +1,24 @@
+@startuml
+class LogHubRunner <<composition root>>
+class NginxErrorLogParser
+class SeverityFilter
+class LogFormatter
+class LogProcessor
+class ProcessResult
+interface ILogSink {
+  + Write(record, formattedText)
+  + Dispose()
+}
+class FileLogSink
+class SqliteLogSink
+class SinkDiscovery
+LogHubRunner --> SinkDiscovery
+LogHubRunner --> LogProcessor
+LogProcessor --> NginxErrorLogParser
+LogProcessor --> SeverityFilter
+LogProcessor --> LogFormatter
+LogProcessor --> "1..*" ILogSink
+ILogSink <|.. FileLogSink
+ILogSink <|.. SqliteLogSink
+LogProcessor --> ProcessResult
+@enduml
