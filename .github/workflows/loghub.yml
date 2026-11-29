@@ -1,0 +1,26 @@
+name: LogHub CI
+
+on:
+  push:
+    branches: [develop, "feature/**"]
+  pull_request:
+    branches: [develop]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build LogHub/LogHub.csproj
+
+      - name: Test
+        run: dotnet test LogHub/LogHub.Tests/LogHub.Tests.csproj
