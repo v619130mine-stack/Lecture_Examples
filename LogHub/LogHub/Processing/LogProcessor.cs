@@ -22,7 +22,10 @@ public sealed class LogProcessor(
 
         foreach (var line in lines)
         {
-            var record = parser.Parse(line);
+            // Keep the original LogProcessingModule input contract alongside the
+            // variant 12 Nginx format. This preserves legacy behavior while allowing
+            // the selected variant's parser to remain independently testable.
+            var record = parser.Parse(line) ?? new PipeDelimitedLogParser().Parse(line);
             if (record is null || !filter.Allows(record.Severity))
             {
                 skipped++;
