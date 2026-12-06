@@ -1,0 +1,4 @@
+2026/11/29 12:00:00 [error] 123#456: *789 connect() failed (111: Connection refused) while connecting to upstream
+2026/11/29 12:00:01 [warn] 123#456: *790 upstream response is delayed
+2026/11/29 12:00:02 [error] 123#456: *791 upstream returned HTTP/1.1 502 Bad Gateway
+2026/11/29 12:00:03 [info] 123#456: worker process started

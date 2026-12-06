@@ -26,3 +26,13 @@ jobs:
         run: dotnet build LogHub/LogHub.sln --configuration Release --no-restore
       - name: Test
         run: dotnet test LogHub/LogHub.sln --configuration Release --no-build --verbosity normal
+      - name: Smoke test console profile
+        run: |
+          sed -i 's/"Profile": "file"/"Profile": "console"/' LogHub/LogHub/bin/Release/net10.0/appsettings.json
+          dotnet LogHub/LogHub/bin/Release/net10.0/LogHub.dll
+      - name: Smoke test file profile
+        run: |
+          sed -i 's/"Profile": "console"/"Profile": "file"/' LogHub/LogHub/bin/Release/net10.0/appsettings.json
+          dotnet LogHub/LogHub/bin/Release/net10.0/LogHub.dll
+          test -s LogHub/LogHub/bin/Release/net10.0/logs-output.txt
+          test -f LogHub/LogHub/bin/Release/net10.0/logs.db
