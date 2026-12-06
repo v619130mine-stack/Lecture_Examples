@@ -1,5 +1,6 @@
 using LogHub.Configuration;
 using Microsoft.Extensions.Configuration;
+using NUnit.Framework;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LogHub.Tests;
