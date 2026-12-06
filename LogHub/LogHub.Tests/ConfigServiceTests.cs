@@ -66,7 +66,9 @@ public sealed class ConfigServiceTests
 
     private static ServiceProvider CreateProvider()
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection().Build();
+        var configuration = new ConfigurationBuilder()
+            .AddJsonStream(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("{}")))
+            .Build();
         return new ServiceCollection()
             .AddSingleton<IConfiguration>(configuration)
             .AddSingleton<IConfigService, ConfigService>()
