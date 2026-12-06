@@ -30,11 +30,12 @@ public sealed class BehavioralPatternsTests
 
     [Fact] public void ChainOrder_IsPreserved()
     {
-        var first = new RecordingFilter("first");
-        var second = new RecordingFilter("second");
+        var calls = new List<string>();
+        var first = new RecordingFilter("first", calls);
+        var second = new RecordingFilter("second", calls);
         var chain = new LogFilterChain(new ILogRecordFilter[] { first, second });
         chain.IsAllowed(Record());
-        Assert.Equal(new[] { "first", "second" }, first.Calls.Concat(second.Calls));
+        Assert.Equal(new[] { "first", "second" }, calls);
     }
 
     [Fact] public void AddingFilter_DoesNotReplaceExistingFilters()
@@ -123,10 +124,9 @@ public sealed class BehavioralPatternsTests
         Assert.Equal(1, counter.Count);
     }
 
-    private sealed class RecordingFilter(string name) : ILogRecordFilter
+    private sealed class RecordingFilter(string name, List<string> calls) : ILogRecordFilter
     {
-        public List<string> Calls { get; } = new();
-        public bool IsAllowed(LogRecord record) { Calls.Add(name); return true; }
+        public bool IsAllowed(LogRecord record) { calls.Add(name); return true; }
     }
     private sealed class ThrowingObserver : ILogPushObserver
     {
