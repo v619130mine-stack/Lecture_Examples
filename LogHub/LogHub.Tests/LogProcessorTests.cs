@@ -108,8 +108,6 @@ public sealed class LogProcessorTests
             "not-a-date|Critical|invalid date"
         });
 
-        // Equivalent to the original sample: malformed and filtered records
-        // increment skipped; only the accepted record increments written.
         Assert.Equal(new ProcessResult(1, 3), result);
         Assert.Equal(
             "2024-01-02 03:04:06 [Error] accepted",
@@ -117,7 +115,8 @@ public sealed class LogProcessorTests
     }
 
     private static LogProcessor CreateProcessor(IEnumerable<ILogSink> sinks, string minimum = "info") =>
-        new(new NginxErrorLogParser(), new SeverityFilter(minimum), new LogFormatter(), sinks);
+        new(new NginxErrorLogParser(), new PipeDelimitedLogParser(),
+            new SeverityFilter(minimum), new LogFormatter(), sinks);
 
     private static string ValidErrorLine(string severity, string message = "connection failed") =>
         $"2026/11/29 12:00:00 [{severity}] 123#456: *789 {message}";

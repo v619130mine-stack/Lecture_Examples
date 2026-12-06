@@ -5,9 +5,10 @@ using LogHub.Sinks;
 
 namespace LogHub.Processing;
 
-/// <summary>Coordinates the pipeline; it knows abstractions, not concrete output devices.</summary>
+/// <summary>Coordinates the pipeline; all collaborators arrive through the constructor.</summary>
 public sealed class LogProcessor(
-    NginxErrorLogParser parser,
+    NginxErrorLogParser nginxParser,
+    PipeDelimitedLogParser legacyParser,
     SeverityFilter filter,
     LogFormatter formatter,
     IEnumerable<ILogSink> sinks)
@@ -22,10 +23,8 @@ public sealed class LogProcessor(
 
         foreach (var line in lines)
         {
-            // Keep the original LogProcessingModule input contract alongside the
-            // variant 12 Nginx format. This preserves legacy behavior while allowing
-            // the selected variant's parser to remain independently testable.
-            var record = parser.Parse(line) ?? new PipeDelimitedLogParser().Parse(line);
+            // Variant 12 uses Nginx error.log; the second parser preserves Lab 4 compatibility.
+            var record = nginxParser.Parse(line) ?? legacyParser.Parse(line);
             if (record is null || !filter.Allows(record.Severity))
             {
                 skipped++;
